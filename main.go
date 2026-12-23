@@ -21,6 +21,8 @@ func main() {
 		Title:       "muon",
 		Width:       520,
 		Height:      300,
+		// painted while the page catches up on resize, matches the css #1e1a24
+		BackgroundColour: &options.RGBA{R: 0x1e, G: 0x1a, B: 0x24, A: 255},
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnStartup:   app.startup,
 		OnShutdown:  app.shutdown,
