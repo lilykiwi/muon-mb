@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"muon/internal/audio"
+	"muon/internal/stats"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -18,6 +19,8 @@ type App struct {
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	audio.Init()
+	// copy tauon's play time and hearts in the background. failures are only logged
+	go stats.Run()
 }
 
 func (a *App) shutdown(context.Context) {
