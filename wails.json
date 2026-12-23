@@ -1,0 +1,6 @@
+{
+  "name": "muon",
+  "outputfilename": "muon",
+  "frontend:install": "",
+  "frontend:build": ""
+}

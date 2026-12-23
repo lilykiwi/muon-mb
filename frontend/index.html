@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>muon</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #1e1a24; color: #f3e9f5; font: 15px system-ui, sans-serif; }
+    h1 { font-size: 16px; margin: 0 0 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    button { background: #e8a5c8; color: #1e1a24; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
+    input[type=range] { width: 100%; accent-color: #e8a5c8; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+    .row input { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1 id="title">nothing playing</h1>
+  <input id="seek" type="range" min="0" max="0" value="0" aria-label="seek">
+  <div id="time">0:00 / 0:00</div>
+  <div class="row">
+    <button id="open">open</button>
+    <button id="toggle">play / pause</button>
+    <input id="volume" type="range" min="0" max="100" value="50" aria-label="volume">
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
