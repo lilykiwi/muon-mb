@@ -18,15 +18,19 @@ var assets embed.FS
 func main() {
 	app := &App{}
 	err := wails.Run(&options.App{
-		Title:       "muon",
-		Width:       520,
-		Height:      300,
+		Title:     "muon",
+		Width:     1100,
+		Height:    720,
+		MinWidth:  900,
+		MinHeight: 560,
+		// muon draws its own title bar
+		Frameless: true,
 		// painted while the page catches up on resize, matches the css #1e1a24
 		BackgroundColour: &options.RGBA{R: 0x1e, G: 0x1a, B: 0x24, A: 255},
-		AssetServer: &assetserver.Options{Assets: assets},
-		OnStartup:   app.startup,
-		OnShutdown:  app.shutdown,
-		Bind:        []any{app},
+		AssetServer:      &assetserver.Options{Assets: assets},
+		OnStartup:        app.startup,
+		OnShutdown:       app.shutdown,
+		Bind:             []any{app},
 	})
 	if err != nil {
 		log.Fatal(err)

@@ -3,24 +3,90 @@
 <head>
   <meta charset="utf-8">
   <title>muon</title>
-  <style>
-    body { margin: 0; padding: 24px; background: #1e1a24; color: #f3e9f5; font: 15px system-ui, sans-serif; }
-    h1 { font-size: 16px; margin: 0 0 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    button { background: #e8a5c8; color: #1e1a24; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; cursor: pointer; }
-    input[type=range] { width: 100%; accent-color: #e8a5c8; }
-    .row { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
-    .row input { flex: 1; }
-  </style>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="bundle.css">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <h1 id="title">nothing playing</h1>
-  <input id="seek" type="range" min="0" max="0" value="0" aria-label="seek">
-  <div id="time">0:00 / 0:00</div>
-  <div class="row">
-    <button id="open">open</button>
-    <button id="toggle">play / pause</button>
-    <input id="volume" type="range" min="0" max="100" value="50" aria-label="volume">
+  <header class="mu-titlebar" id="titlebar">
+    <button class="mu-logo" data-go="library" aria-label="muon, all albums">muon</button>
+    <button class="mu-tab" data-go="library" id="tab-library">All albums</button>
+    <button class="mu-tab" data-go="autoplay" id="tab-autoplay">Autoplay <small>soon</small></button>
+    <span class="mu-grip" id="grip" title="Drag to move the window"></span>
+    <button class="mu-window" id="win-min" aria-label="Minimise"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 6h10"/></svg></button>
+    <button class="mu-window" id="win-max" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg></button>
+    <button class="mu-window" id="win-close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+  </header>
+
+  <div class="middle">
+    <main id="main">
+      <section id="library">
+        <form class="mu-paste paste-row" id="paste">
+          <input aria-label="Album link or name" placeholder="Paste an album link, or type artist and title" autocomplete="off">
+          <button class="mu-btn mu-btn--primary">Find album</button>
+        </form>
+        <div class="heading"><h1>Your music</h1><span class="soft small" id="album-count"></span></div>
+        <div class="chips" role="group" aria-label="Filter by genre" id="chips"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section id="autoplay" hidden>
+        <h1>Autoplay</h1>
+        <p class="soft">When an album ends, muon will find music with a similar vibe and keep playing. This isn't built yet.</p>
+      </section>
+
+      <section id="playing" class="now" hidden>
+        <span class="mu-art" data-now="art"></span>
+        <div>
+          <h1 data-now="name"></h1>
+          <div class="soft artist" data-now="line"></div>
+          <div class="mu-wave" data-wave></div>
+          <div class="times soft small"><span data-now="elapsed"></span><span data-now="length"></span></div>
+          <div class="buttons" data-transport></div>
+          <div class="buttons modes" data-modes></div>
+          <div class="next soft small" data-now="next"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="flyout" id="flyout" aria-label="Album" hidden>
+      <div class="fly-head">
+        <span class="mu-art" id="fly-art"></span>
+        <div><h1 id="fly-title"></h1><div class="soft small" id="fly-artist"></div></div>
+        <button class="icon mode" id="fly-close" aria-label="Close album"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+      </div>
+      <div class="picks soft small">
+        <label>Genre <select id="fly-family"></select></label>
+        <label>Soundtrack <select id="fly-score"><option>No</option><option>Game</option><option>Movie</option></select></label>
+      </div>
+      <div class="fly-actions">
+        <button class="mu-btn mu-btn--primary" id="fly-play">Play</button>
+        <button class="mu-btn" disabled title="Not built yet">Download album</button>
+      </div>
+      <div class="fly-tracks" id="fly-tracks"></div>
+    </section>
+
+    <aside id="side" aria-label="All tracks">
+      <div class="aside-head soft small"><span>All tracks</span><span id="track-count"></span></div>
+      <div class="mu-list" id="list"><div id="rows"></div></div>
+    </aside>
   </div>
+
+  <footer id="bar">
+    <button class="current" data-go="playing" aria-label="Now playing">
+      <span class="mu-art" data-now="art"></span>
+      <span><span class="ellipsis" data-now="name"></span><span class="ellipsis soft small" data-now="artist"></span></span>
+    </button>
+    <div class="buttons" data-transport></div>
+    <span class="soft small" data-now="elapsed"></span>
+    <div class="mu-wave" data-wave></div>
+    <span class="soft small" data-now="length"></span>
+    <div class="buttons" data-modes></div>
+    <input type="range" id="volume" aria-label="Volume" min="0" max="100" value="60">
+  </footer>
+
+  <script src="library.js"></script>
+  <script src="scroll.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

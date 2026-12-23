@@ -1,0 +1,27 @@
+/* muon design system tokens (from tokens.json) */
+:root {
+  --night: #1e1a24;
+  --night-raised: #2a2432;
+  --night-card: #2f2939;
+  --line: #3b3347;
+  --line-strong: #756889;
+  --ink: #f3edf7;
+  --ink-soft: #b3a8c2;
+  --pink: #e8a5c8;
+  --on-pink: #1e1a24;
+  --mint: #9ed9c0;
+  --honey: #ecc585;
+  --wave: #5d5270;
+  /* the zen fonts aren't bundled yet, windows' japanese ui font stands in */
+  --font-title: "Zen Maru Gothic", "Yu Gothic UI", system-ui, sans-serif;
+  --font-ui: "Zen Kaku Gothic New", "Yu Gothic UI", system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-art: 6px;
+  --radius-row: 10px;
+  --radius-pill: 999px;
+}
