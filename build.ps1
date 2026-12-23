@@ -1,0 +1,18 @@
+# builds phazor.dll and the go test player. run from anywhere: .\build.ps1
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"   # gcc, pkgconf and the audio dlls
+New-Item -ItemType Directory -Force build | Out-Null
+
+$kiss = 'third_party'                         # kissfft and miniaudio submodules
+$libs = (pkgconf --cflags --libs samplerate wavpack opusfile vorbisfile libmpg123 flac libopenmpt libgme) -split '\s+' | Where-Object { $_ }
+
+# -DMINI = use miniaudio for sound output
+# -DWIN64 = windows file handling, needed for non-english file names
+gcc -shared -std=c17 -O2 -DMINI -DWIN64 -Iphazor "-I$kiss" phazor/phazor.c "$kiss/kissfft/kiss_fft.c" "$kiss/kissfft/kiss_fftr.c" -o build/phazor.dll @libs -lpthread
+if ($LASTEXITCODE) { throw 'phazor build failed' }
+
+$env:CGO_ENABLED = '1'   # lets go call C
+go build -o build/playtest.exe ./cmd/playtest
+if ($LASTEXITCODE) { throw 'go build failed' }
+"ok: build\playtest.exe"
