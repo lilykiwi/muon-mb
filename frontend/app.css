@@ -12,6 +12,19 @@ h1 { font-size: 22px; line-height: 30px; }
 .small { font-size: 13px; line-height: 18px; }
 .ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* one ring is enough: the paste box already draws one around its text box,
+   and the waveform is skipped by tab, so a ring there only showed up on clicks */
+.mu-paste input:focus-visible { outline: 0; }
+.mu-wave:focus-within { outline: 0; }
+
+/* the albums are one tab stop: a frame round the whole space, and a ring on the cover the arrows are on.
+   only while the keyboard is moving around (.keys), so shift+click doesn't light them up */
+main:has(#grid.keys:focus) { outline: 2px solid var(--pink); outline-offset: -2px; }
+#grid:focus-visible { outline: 0; }
+#grid.keys:focus .cursor .mu-art { outline: 2px solid var(--pink); outline-offset: 3px; }
+/* tracklists are skipped by tab, so no ring */
+.mu-row:focus-visible, .mu-line:focus-visible { outline: 0; }
+
 /* title bar */
 .mu-titlebar { flex: none; }
 .mu-titlebar .mu-window { display: flex; align-items: center; justify-content: center; padding: 0; }
@@ -24,37 +37,118 @@ main { flex: 1; min-width: 0; padding: 24px 32px; overflow: auto; }
 .heading { display: flex; align-items: baseline; gap: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 20px 14px; margin-top: 20px; }
+.sorts { align-items: center; }
+/* filters and sorting stay at the top while the albums scroll. -24px is main's padding */
+.controls { position: sticky; top: -24px; z-index: 2; display: flex; align-items: center; gap: 12px; background: var(--night); margin: 4px -32px 0; padding: 10px 32px; border-bottom: 1px solid var(--line); }
+/* one strip: filters scroll sideways and fade out at the edge, sorting stays put */
+.controls .chips { margin: 0; flex-wrap: nowrap; }
+.controls #chips { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 24px 4px 4px; mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.controls .mu-chip { flex: none; }
+.controls .sorts { flex: none; padding-left: 12px; border-left: 1px solid var(--line); }
+.grid { margin-top: 12px; }
+.grid .mu-tile { scroll-margin-top: 70px; }
+.grid .group { grid-column: 1 / -1; margin-top: 12px; font-size: 18px; line-height: 26px; }
+.grid .group:first-child { margin-top: 0; }
 .grid .mu-tile { width: auto; min-width: 0; gap: 0; }
 .grid .mu-tile .mu-art { width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 8px; }
-.mu-art { display: block; flex: none; border-radius: var(--radius-art); }
+.mu-art { display: block; flex: none; border-radius: var(--radius-art); overflow: hidden; background: var(--night-card); }
+.mu-art img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .mu-tile > span { max-width: 100%; }
+
+/* selected albums, and the bar that tags them, floating at the bottom of the album space */
+.grid .picked .mu-art { outline: 3px solid var(--pink); outline-offset: 2px; }
+.grid .picked > span:nth-child(2) { color: var(--pink); }
+.mu-line.picked { color: var(--pink); box-shadow: inset 3px 0 0 var(--pink); }
+.picked-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; padding: 10px 14px; background: var(--night-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-row); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.picked-bar b { color: var(--ink); }
+.picked-bar .mu-chip { margin-left: auto; }
+
+/* missing tracks: dashed, faded and labelled, so they can't be mistaken for yours */
+.mu-line.missing { color: var(--ink-soft); font-style: italic; cursor: default; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 255, 255, .04) 6px 12px); }
+.missing .tag { flex: none; font-style: normal; font-size: 10px; line-height: 16px; padding: 0 6px; border: 1px dashed var(--ink-soft); border-radius: var(--radius-pill); }
+
+/* play next queue, above all tracks */
+#queue { flex: none; border-bottom: 1px solid var(--line); }
+#queue-list { max-height: 168px; overflow: auto; }
+.queued { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; font-size: 13px; }
+.queued span { flex: 1; min-width: 0; }
+.queued button { border: 0; background: none; color: var(--ink-soft); }
+#queue .mu-chip { min-height: 24px; }
+#discover h2, #artists h2 { margin-top: 20px; font-size: 18px; }
+
+/* artists: who sounds alike, and an artist's releases */
+#similar { margin-top: 8px; }
+#discover h3, #artists h3 { margin: 18px 0 6px; font: 700 14px/20px var(--font-title); }
+#artists .paste-row { margin: 20px 0 8px; }
+.work { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--radius-row); background: none; color: var(--ink); text-align: left; }
+.work:hover { background: var(--night-raised); }
+.work small:first-child { width: 36px; flex: none; color: var(--ink-soft); }
+.work span { flex: 1; min-width: 0; }
+.work .have { color: var(--pink); }
+.work.missing { color: var(--ink-soft); font-style: italic; border: 1px dashed var(--line-strong); margin-top: 2px; }
+.warn { color: var(--pink); }
+.release { margin: 6px 0 10px; padding: 0 0 8px 24px; border-left: 2px solid var(--line-strong); }
+.release .chips { margin: 0 0 8px; align-items: center; }
+.release .menu-pick { padding: 0; }
+.release select { max-width: 280px; min-height: 30px; padding: 0 8px; border: 0; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); }
+
+/* add from a link */
+#add .paste-row { margin: 16px 0 12px; }
+.add-options { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.add-options input:not([type="checkbox"]) { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); min-width: 220px; }
+#add-status { user-select: text; overflow-wrap: anywhere; }
+
+/* downloads */
+.mu-titlebar #jobs { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; }
+.mu-titlebar #jobs[hidden] { display: none; }
+#jobs-bar { width: 72px; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--night-card); }
+#jobs-bar::-webkit-progress-bar { background: var(--night-card); }
+#jobs-bar::-webkit-progress-value { background: var(--pink); }
+#jobs-list { position: fixed; top: 52px; right: 12px; z-index: 30; width: 340px; max-height: 60vh; overflow: auto; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-row); background: var(--night-raised); box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
+#jobs-list h2 { margin: 0 0 8px; font: 700 14px/20px var(--font-title); }
+.job { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.job div { flex: 1; min-width: 0; }
+.job small { display: block; color: var(--ink-soft); }
+.job.failed small, .job.failed .mark, .job.pick .mark { color: var(--pink); }
+.notes { margin: 0 0 8px; padding: 8px 12px; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); overflow-wrap: anywhere; }
+.tag.pick { color: var(--pink); border-color: var(--pink); }
+.mark { width: 12px; flex: none; text-align: center; }
+.spin { display: inline-block; width: 10px; height: 10px; flex: none; border: 2px solid var(--line-strong); border-top-color: var(--pink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.work.busy, .mu-line.busy { opacity: .5; }
+
+/* check before downloading */
+#confirm { width: min(760px, 92vw); max-height: 80vh; padding: 20px; overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-row); background: var(--night-raised); color: var(--ink); }
+#confirm::backdrop { background: rgb(0 0 0 / .6); }
+#confirm h2 { margin: 0; font: 700 18px/24px var(--font-title); }
+#confirm .chips { position: sticky; bottom: -20px; margin: 6px 0 -20px; padding: 12px 0; background: var(--night-raised); } /* buttons stay in reach */
+.choice { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.choice select { min-width: 0; width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); }
+.choice button:disabled, #confirm .mu-btn:disabled { opacity: .4; }
+
+/* right click menu */
+.menu { position: fixed; z-index: 20; width: 264px; max-height: calc(100vh - 16px); overflow: auto; padding: 6px; background: var(--night-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-row); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.menu-info { padding: 6px 10px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.menu-info b { color: var(--ink); }
+.menu button { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 14px; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--night-card); outline: 0; }
+.menu button.danger { color: var(--pink); }
+.menu-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 10px; }
+.menu-pick select { flex: 1; min-width: 0; max-width: 160px; }
+.menu-note { padding: 2px 10px 4px; }
+.menu-note.warn { color: var(--pink); }
 
 /* all tracks, on the right */
 aside { width: 320px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
 .aside-head { display: flex; justify-content: space-between; align-items: center; height: 32px; flex: none; padding: 0 12px; }
 aside .mu-list { flex: 1; min-height: 0; }
 .mu-line .stars { width: 56px; flex: none; font-size: 11px; letter-spacing: 1px; color: var(--ink-soft); }
-.mu-line .plays { width: 24px; flex: none; text-align: right; }
+.mu-line .plays { width: 34px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 
-/* album flyout */
-.flyout { position: absolute; left: 0; top: 0; bottom: 0; width: 380px; display: flex; flex-direction: column; background: var(--night-raised); animation: fly .16s ease-out; }
-@keyframes fly { from { transform: translateX(-24px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .flyout { animation: none; } }
-.fly-head { display: flex; gap: 14px; padding: 16px 8px 0 16px; }
-.fly-head .mu-art { width: 112px; height: 112px; }
-.fly-head h1 { font-size: 20px; line-height: 28px; }
-.fly-head > div { flex: 1; min-width: 0; }
-.picks { display: flex; gap: 12px; padding: 14px 16px 0; }
-.picks label { display: flex; align-items: center; gap: 6px; }
-.picks select { min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); font-size: 13px; cursor: pointer; }
-.fly-actions { display: flex; gap: 8px; padding: 14px 16px; }
-.mu-btn:disabled { opacity: .5; cursor: default; border-color: var(--line-strong); }
-.fly-tracks { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; }
-.fly-tracks .mu-row { grid-template-columns: 20px minmax(0, 1fr) 40px; min-height: 36px; gap: 10px; padding: 0 8px; font-size: 14px; }
-.fly-tracks .mu-row[aria-current="true"] { background: var(--night-card); }
-.fly-tracks .mu-row small:last-child { text-align: right; }
+.picked-bar label { display: flex; align-items: center; gap: 6px; }
+.picked-bar select, .menu select { min-height: 30px; padding: 0 8px; border: 0; border-radius: var(--radius-row); background: var(--night-card); color: var(--ink); font-size: 13px; cursor: pointer; }
 
-/* player buttons, shared by the bar and now playing */
+/* player buttons */
 .icon { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink); }
 .icon.play { background: var(--pink); color: var(--on-pink); }
 .icon.mode { color: var(--ink-soft); width: 36px; border-radius: var(--radius-row); }
@@ -70,17 +164,7 @@ footer { display: flex; align-items: center; gap: 12px; height: 88px; flex: none
 .current .mu-art { width: 56px; height: 56px; }
 .current > span:last-child { min-width: 0; }
 footer .mu-wave { flex: 1; min-width: 0; }
+/* a fixed box for each time, or the waveform shifts as the digits change */
+footer [data-now="elapsed"], footer [data-now="length"] { width: 6ch; flex: none; font-variant-numeric: tabular-nums; }
+footer [data-now="elapsed"] { text-align: right; }
 #volume { width: 80px; flex: none; accent-color: var(--pink); }
-
-/* now playing */
-.now { height: 100%; display: flex; gap: 48px; align-items: center; }
-.now > .mu-art { width: min(440px, 45vw); height: auto; aspect-ratio: 1; }
-.now > div { flex: 1; min-width: 0; }
-.now h1 { font-size: 40px; line-height: 50px; }
-.now .artist { font-size: 18px; line-height: 28px; }
-.now .mu-wave { height: 64px; margin-top: 40px; }
-.times { display: flex; justify-content: space-between; margin-top: 4px; }
-.now .buttons { justify-content: center; gap: 24px; margin-top: 12px; }
-.now .buttons.modes { gap: 16px; margin-top: 8px; }
-.now .icon.play { width: 64px; height: 64px; }
-.next { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }

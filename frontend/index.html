@@ -11,69 +11,90 @@
   <header class="mu-titlebar" id="titlebar">
     <button class="mu-logo" data-go="library" aria-label="muon, all albums">muon</button>
     <button class="mu-tab" data-go="library" id="tab-library">All albums</button>
-    <button class="mu-tab" data-go="autoplay" id="tab-autoplay">Autoplay <small>soon</small></button>
+    <button class="mu-tab" data-go="discover" id="tab-discover">Discover</button>
+    <button class="mu-tab" data-go="artists" id="tab-artists">Artists</button>
+    <button class="mu-tab" data-go="add" id="tab-add">Add</button>
     <span class="mu-grip" id="grip" title="Drag to move the window"></span>
+    <button id="jobs" title="Downloads" hidden><span id="jobs-count"></span><progress id="jobs-bar" max="1" value="0"></progress></button>
     <button class="mu-window" id="win-min" aria-label="Minimise"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 6h10"/></svg></button>
     <button class="mu-window" id="win-max" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg></button>
     <button class="mu-window" id="win-close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
   </header>
+  <dialog id="confirm" aria-label="Check the downloads"></dialog>
+  <div id="jobs-list" role="dialog" aria-label="Downloads" hidden></div>
 
   <div class="middle">
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section id="library">
         <form class="mu-paste paste-row" id="paste">
           <input aria-label="Album link or name" placeholder="Paste an album link, or type artist and title" autocomplete="off">
           <button class="mu-btn mu-btn--primary">Find album</button>
         </form>
         <div class="heading"><h1>Your music</h1><span class="soft small" id="album-count"></span></div>
-        <div class="chips" role="group" aria-label="Filter by genre" id="chips"></div>
-        <div class="grid" id="grid"></div>
-      </section>
-
-      <section id="autoplay" hidden>
-        <h1>Autoplay</h1>
-        <p class="soft">When an album ends, muon will find music with a similar vibe and keep playing. This isn't built yet.</p>
-      </section>
-
-      <section id="playing" class="now" hidden>
-        <span class="mu-art" data-now="art"></span>
-        <div>
-          <h1 data-now="name"></h1>
-          <div class="soft artist" data-now="line"></div>
-          <div class="mu-wave" data-wave></div>
-          <div class="times soft small"><span data-now="elapsed"></span><span data-now="length"></span></div>
-          <div class="buttons" data-transport></div>
-          <div class="buttons modes" data-modes></div>
-          <div class="next soft small" data-now="next"></div>
+        <div class="controls">
+          <div class="chips" role="group" aria-label="Filter by genre" id="chips"></div>
+          <div class="chips sorts" role="group" aria-label="Sort albums" id="sorts"></div>
         </div>
+        <div class="grid" id="grid" tabindex="0" role="listbox" aria-label="Albums, move with the arrow keys" aria-multiselectable="true"></div>
+        <div class="picked-bar soft small" id="picked-bar" role="group" aria-label="Selected albums" hidden>
+          <b id="picked-count"></b>
+          <label>Genre <select id="pick-family"><option value="" disabled selected hidden>Choose…</option></select></label>
+          <label>Soundtrack <select id="pick-score"><option value="" disabled selected hidden>Choose…</option></select></label>
+          <button class="mu-chip" id="pick-clear">Clear</button>
+        </div>
+      </section>
+
+      <section id="add" hidden>
+        <h1>Add from a link</h1>
+        <p class="soft small">A video, a playlist, or one long video split at its chapters. Saved as opus into your music folder.</p>
+        <form class="mu-paste paste-row" id="add-form">
+          <input id="add-url" aria-label="Link" placeholder="Paste a YouTube link" autocomplete="off">
+          <button class="mu-btn" id="add-check">Check link</button>
+        </form>
+        <div class="add-options">
+          <label><input type="checkbox" id="add-chapters"> Split by chapters</label>
+          <input id="add-album" placeholder="Album name (optional)" autocomplete="off">
+          <input id="add-artist" placeholder="Artist (optional)" autocomplete="off">
+          <button class="mu-btn mu-btn--primary" id="add-go">Download</button>
+        </div>
+        <label class="soft small"><input type="checkbox" id="waterfox"> When YouTube blocks muon, sign in with my Waterfox login (Google can ban that account)</label>
+        <p class="soft small" id="add-status" role="status"></p>
+        <div id="add-items"></div>
+      </section>
+
+      <section id="discover" hidden>
+        <h1>Discover</h1>
+        <p class="soft small">Playing now</p>
+        <h2 id="seed-name"></h2>
+        <p class="soft small" id="seed-about"></p>
+        <button class="mu-chip" id="seed-artist"></button>
+        <div id="similar"></div>
+      </section>
+
+      <section id="artists" hidden>
+        <h1>Artists</h1>
+        <form class="mu-paste paste-row" id="artist-form">
+          <input id="artist-name" aria-label="Artist name" placeholder="Look up any artist" autocomplete="off">
+          <button class="mu-btn mu-btn--primary">Look up</button>
+        </form>
+        <div id="artist"></div>
       </section>
     </main>
 
-    <section class="flyout" id="flyout" aria-label="Album" hidden>
-      <div class="fly-head">
-        <span class="mu-art" id="fly-art"></span>
-        <div><h1 id="fly-title"></h1><div class="soft small" id="fly-artist"></div></div>
-        <button class="icon mode" id="fly-close" aria-label="Close album"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
-      </div>
-      <div class="picks soft small">
-        <label>Genre <select id="fly-family"></select></label>
-        <label>Soundtrack <select id="fly-score"><option>No</option><option>Game</option><option>Movie</option></select></label>
-      </div>
-      <div class="fly-actions">
-        <button class="mu-btn mu-btn--primary" id="fly-play">Play</button>
-        <button class="mu-btn" disabled title="Not built yet">Download album</button>
-      </div>
-      <div class="fly-tracks" id="fly-tracks"></div>
-    </section>
-
     <aside id="side" aria-label="All tracks">
+      <div id="queue" hidden>
+        <div class="aside-head soft small"><span>Up next</span><button class="mu-chip" id="queue-clear" tabindex="-1">Clear</button></div>
+        <div id="queue-list"></div>
+      </div>
       <div class="aside-head soft small"><span>All tracks</span><span id="track-count"></span></div>
-      <div class="mu-list" id="list"><div id="rows"></div></div>
+      <div class="mu-list" id="list" tabindex="-1"><div id="rows"></div></div>
     </aside>
   </div>
 
+  <div class="menu" id="menu" role="menu" aria-label="Album" hidden></div>
+
   <footer id="bar">
-    <button class="current" data-go="playing" aria-label="Now playing">
+    <button class="current" id="current" aria-label="Show the playing album in all tracks" tabindex="-1">
       <span class="mu-art" data-now="art"></span>
       <span><span class="ellipsis" data-now="name"></span><span class="ellipsis soft small" data-now="artist"></span></span>
     </button>
