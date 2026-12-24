@@ -76,3 +76,9 @@ func (d Data) Counts() (tracks, loved, rated int) {
 	}
 	return len(d.Tracks), loved, rated
 }
+
+// Find looks a song up the way tauon does.
+func (d Data) Find(artist, title, filename string) (Track, bool) {
+	t, ok := d.Tracks[key{artist, title, filename}]
+	return t, ok
+}

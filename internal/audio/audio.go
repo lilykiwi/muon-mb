@@ -16,6 +16,11 @@ int get_status(void);
 int get_position_ms(void);
 int get_length_ms(void);
 int phazor_shutdown(void);
+void set_callbacks(void *start, void *read, void *close, void *device_unavailable);
+// written in go, see ffmpeg.go
+extern int muonFFStart(char *uri, int startMs, int rate);
+extern int muonFFRead(char *buf, int n);
+extern void muonFFClose(void);
 */
 import "C"
 
@@ -28,6 +33,8 @@ import (
 const (
 	playing = 0
 	paused  = 1
+	stopped = 2
+	ending  = 4 // playing out the last of the buffer
 )
 
 // the window can call us from several goroutines, phazor wants one at a time
@@ -36,6 +43,7 @@ var mu sync.Mutex
 // State is what the window needs to draw itself.
 type State struct {
 	Playing  bool `json:"playing"`
+	Stopped  bool `json:"stopped"`
 	Position int  `json:"position"` // milliseconds
 	Length   int  `json:"length"`
 }
@@ -45,6 +53,7 @@ func Init() {
 	name := C.CString("Default")
 	defer C.free(unsafe.Pointer(name))
 	C.config_set_dev_name(name)
+	C.set_callbacks(C.muonFFStart, C.muonFFRead, C.muonFFClose, nil)
 	C.init()
 	C.config_set_fade_duration(3000)
 }
@@ -58,7 +67,7 @@ func Play(path string) {
 	defer C.free(unsafe.Pointer(name))
 
 	fade := C.int(0)
-	if C.get_status() == playing {
+	if s := C.get_status(); s == playing || s == ending {
 		fade = 1
 	}
 	C.start(name, 0, fade, 1) // last number: loudness, 1 = unchanged
@@ -96,7 +105,8 @@ func Status() State {
 	mu.Lock()
 	defer mu.Unlock()
 	return State{
-		Playing:  C.get_status() == playing,
+		Playing:  C.get_status() == playing || C.get_status() == ending,
+		Stopped:  C.get_status() == stopped,
 		Position: int(C.get_position_ms()),
 		Length:   int(C.get_length_ms()),
 	}
@@ -107,4 +117,5 @@ func Close() {
 	mu.Lock()
 	defer mu.Unlock()
 	C.phazor_shutdown()
+	muonFFClose()
 }

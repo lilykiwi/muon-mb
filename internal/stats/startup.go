@@ -29,3 +29,17 @@ func Run() (Result, error) {
 	log.Print("tauon import: ", note)
 	return res, err
 }
+
+// Current reads muon's saved stats. it never writes.
+func Current() (Data, error) {
+	base, err := DataDir()
+	if err != nil {
+		return newData(), err
+	}
+	dir, err := statsDir(base)
+	if err != nil {
+		return newData(), err
+	}
+	data, _, err := Load(dir)
+	return data, err
+}
