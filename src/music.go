@@ -143,24 +143,43 @@ func (m *music) rescan(changed func()) {
 	m.scanMu.Lock()
 	defer m.scanMu.Unlock()
 	m.mu.Lock()
-	old := m.index
+	old, first, problem := m.index, m.scanning, m.problem
 	m.mu.Unlock()
+	if old.Root == "" {
+		return
+	}
 	index, err := library.Scan(old.Root, old)
 	same := reflect.DeepEqual(index, old)
 	m.mu.Lock()
 	m.scanning = false
 	if err != nil {
 		m.problem = err.Error()
-	} else if !same {
-		m.use(index)
+	} else {
+		m.problem = ""
+		if !same {
+			m.use(index)
+		}
 	}
+	news := first || m.problem != problem || (err == nil && !same)
 	m.mu.Unlock()
 	if err == nil && !same {
 		if err := library.WriteJSON(cachePath(), index); err != nil {
 			log.Print("library cache: ", err)
 		}
 	}
-	changed()
+	if news { // most checks find nothing, don't redraw for those
+		changed()
+	}
+}
+
+// switchTo empties the library ready for another folder. it waits for a running scan.
+func (m *music) switchTo(root string) {
+	m.scanMu.Lock()
+	defer m.scanMu.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.use(library.Index{Root: root})
+	m.scanning, m.problem = true, ""
 }
 
 // Library is the whole collection, with tauon's hearts and play time laid on top.
@@ -240,7 +259,7 @@ func (a *App) SetAlbumTags(changes map[string]AlbumTags) error {
 }
 
 // PlayTrack plays one file from the library.
-func (a *App) PlayTrack(id string) error {
+func (a *App) PlayTrack(id string, crossfade bool) error {
 	m := &a.music
 	m.mu.Lock()
 	root, known := m.index.Root, m.paths[id]
@@ -255,7 +274,7 @@ func (a *App) PlayTrack(id string) error {
 	if library.NeedsFFmpeg(path) && !audio.HasFFmpeg() {
 		return errors.New("m4a needs ffmpeg installed")
 	}
-	audio.Play(path)
+	audio.Play(path, crossfade)
 	a.listen(id)
 	return nil
 }

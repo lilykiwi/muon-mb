@@ -58,8 +58,8 @@ func Init() {
 	C.config_set_fade_duration(3000)
 }
 
-// Play starts a file, crossfading if something is already playing.
-func Play(path string) {
+// Play starts a file. fade crossfades from whatever is already playing.
+func Play(path string, crossfade bool) {
 	mu.Lock()
 	defer mu.Unlock()
 
@@ -67,7 +67,7 @@ func Play(path string) {
 	defer C.free(unsafe.Pointer(name))
 
 	fade := C.int(0)
-	if s := C.get_status(); s == playing || s == ending {
+	if s := C.get_status(); crossfade && (s == playing || s == ending) {
 		fade = 1
 	}
 	C.start(name, 0, fade, 1) // last number: loudness, 1 = unchanged

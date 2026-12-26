@@ -1,8 +1,20 @@
 /* muon design system tokens (from tokens.json) */
 /* bundled so muon works offline. both are OFL, licences are in fonts/ */
-@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; src: url(fonts/ZenMaruGothic-Bold.ttf); }
-@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; src: url(fonts/ZenKakuGothicNew-Regular.ttf); }
-@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; src: url(fonts/ZenKakuGothicNew-Bold.ttf); }
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 700;
+  src: url(fonts/ZenMaruGothic-Bold.ttf);
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 400;
+  src: url(fonts/ZenKakuGothicNew-Regular.ttf);
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 700;
+  src: url(fonts/ZenKakuGothicNew-Bold.ttf);
+}
 
 :root {
   --night: #1e1a24;
@@ -17,8 +29,8 @@
   --mint: #9ed9c0;
   --honey: #ecc585;
   --wave: #5d5270;
-  --font-title: "Zen Maru Gothic", "Yu Gothic UI", system-ui, sans-serif;
-  --font-ui: "Zen Kaku Gothic New", "Yu Gothic UI", system-ui, sans-serif;
+  --font-title: 'Zen Maru Gothic', 'Yu Gothic UI', system-ui, sans-serif;
+  --font-ui: 'Zen Kaku Gothic New', 'Yu Gothic UI', system-ui, sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

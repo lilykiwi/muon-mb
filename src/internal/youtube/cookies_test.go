@@ -15,8 +15,10 @@ func TestCookiesOnlyAfterABlockAndOnlyIfOn(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "profiles.ini"), []byte("[Profile1]\r\nPath=Profiles/old\r\nDefault=1\r\n\r\n[InstallAB]\r\nDefault=Profiles/real\r\n"), 0o644)
 
 	try := func(on bool, first error) (runs [][]string) {
-		SetCookies(on)
-		defer SetCookies(false)
+		if on {
+			SetCookies("waterfox")
+		}
+		defer SetCookies("")
 		signedIn([]string{"x"}, func(args []string) error {
 			runs = append(runs, args)
 			if len(runs) == 1 {
