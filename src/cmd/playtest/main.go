@@ -5,7 +5,7 @@ package main
 
 /*
 // this comment block is real C code. "cgo" lets go call it.
-#cgo LDFLAGS: -L${SRCDIR}/../../build -lphazor
+#cgo LDFLAGS: -L${SRCDIR}/../../../build -lphazor
 #include <stdlib.h>
 int init(void);
 int start(char *filename, int start_ms, int fade, float rg);

@@ -2,7 +2,7 @@
 package audio
 
 /*
-#cgo LDFLAGS: -L${SRCDIR}/../../build -lphazor
+#cgo LDFLAGS: -L${SRCDIR}/../../../build -lphazor
 #include <stdlib.h>
 int init(void);
 void config_set_dev_name(char *device);

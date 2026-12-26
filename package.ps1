@@ -1,0 +1,103 @@
+# makes a zip for testers in dist\. run .\build.ps1 first (it makes phazor.dll)
+# never deletes or overwrites: every run gets its own timestamped folder
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+if (-not (Test-Path build\phazor.dll)) { throw 'no build\phazor.dll, run .\build.ps1 first' }
+
+$env:Path = "$PSScriptRoot\build;C:\msys64\ucrt64\bin;$env:Path"
+$env:CGO_ENABLED = '1'
+$stamp = Get-Date -Format 'yyyy-MM-dd-HHmm'
+$name = "muon-windows-$stamp"
+$out = "dist\$name\muon"
+if (Test-Path "dist\$name") { throw "dist\$name already exists, wait a minute and retry" }
+New-Item -ItemType Directory -Force "$out\licenses" | Out-Null
+
+Push-Location src   # the go code lives here
+# -trimpath keeps your C:\Users\... folder names out of the exe
+& "$(go env GOPATH)\bin\wails.exe" build -trimpath -o muon-release.exe
+if ($LASTEXITCODE) { throw 'wails build failed' }
+Pop-Location
+Copy-Item build\bin\muon-release.exe "$out\muon.exe"
+Copy-Item build\phazor.dll $out
+
+# the msys2 audio dlls phazor needs
+$dlls = & C:\msys64\usr\bin\ldd.exe "$out\phazor.dll" |
+    ForEach-Object { if ($_ -match '=> (?:/c/msys64)?/ucrt64/bin/(\S+)') { $Matches[1] } } | Sort-Object -Unique
+if (-not $dlls) { throw 'found no audio dlls to copy' }
+
+# copy each dll, and remember which msys2 package it came from
+$packages = @{}
+foreach ($d in $dlls) {
+    Copy-Item "C:\msys64\ucrt64\bin\$d" $out
+    $owner = & C:\msys64\usr\bin\pacman.exe -Qo "/ucrt64/bin/$d"
+    if ($owner -notmatch 'owned by mingw-w64-ucrt-x86_64-(\S+) (\S+)') { throw "don't know which package $d is from" }
+    $packages[$Matches[1]] = $Matches[2]
+}
+
+# licenses: muon itself is GPL-3.0 because phazor is
+Copy-Item LICENSE $out
+$lic = 'C:\msys64\ucrt64\share\licenses'
+foreach ($p in $packages.Keys) {
+    if (Test-Path "$lic\$p") {
+        Copy-Item "$lic\$p" "$out\licenses\$p" -Recurse
+    } elseif ($p -eq 'libvorbis') {
+        # msys2 ships no file for it. same BSD text as libogg, different years
+        New-Item -ItemType Directory "$out\licenses\$p" | Out-Null
+        (Get-Content "$lic\libogg\COPYING") -replace '^Copyright \(c\).*Xiph.*', 'Copyright (c) 2002-2020 Xiph.org Foundation' |
+            Set-Content "$out\licenses\$p\COPYING"
+    } else { throw "no license file found for $p" }
+}
+
+# the go libraries inside the exe, go itself, and the fonts
+Push-Location src
+$modules = go list -deps -f '{{with .Module}}{{.Path}}|{{.Dir}}{{end}}' . | Sort-Object -Unique
+Pop-Location
+foreach ($m in $modules) {
+    $path, $dir = $m -split '\|'
+    if (-not $path -or $path -eq 'muon') { continue }
+    $file = Get-ChildItem $dir -File | Where-Object Name -match '^(LICENSE|LICENCE|COPYING)' | Select-Object -First 1
+    if (-not $file) { throw "no license file found for $path" }
+    Copy-Item $file.FullName "$out\licenses\go-$($path -replace '[\\/]', '_').txt"
+}
+Copy-Item "$(go env GOROOT)\LICENSE" "$out\licenses\go.txt"
+Copy-Item src\frontend\fonts\*OFL.txt "$out\licenses"
+Copy-Item third_party\miniaudio\LICENSE "$out\licenses\miniaudio.txt"
+Copy-Item third_party\kissfft\COPYING "$out\licenses\kissfft.txt"
+
+$list = ($packages.Keys | Sort-Object | ForEach-Object { "  $_ $($packages[$_])" }) -join "`r`n"
+@"
+The dlls in this folder, other than phazor.dll, are unmodified MSYS2 (ucrt64) builds:
+
+$list
+
+Their source is at https://repo.msys2.org/mingw/sources/
+Their licenses are in the licenses folder.
+"@ | Set-Content "$out\THIRD-PARTY.txt"
+
+@"
+muon (test build $stamp)
+
+1. unzip the whole folder somewhere, then run muon.exe
+2. if windows says "unknown publisher": More info, then Run anyway
+3. for downloads, m4a and waveforms, run this once in PowerShell, then restart muon:
+     winget install yt-dlp.yt-dlp
+
+what it touches:
+- reads your Music folder, and Tauon's play stats if you have Tauon
+- writes Music\.muon, and its settings in %APPDATA%\muon
+- the tagging tools can change your music files, so keep a backup
+
+muon is GPL-3.0 (see LICENSE). the source is in muon-source.zip.
+"@ | Set-Content "$out\README.txt"
+
+# the source that matches this build, submodules included
+$src = "dist\$name\source"
+$files = @(git ls-files --recurse-submodules) + @(git ls-files --others --exclude-standard)
+foreach ($f in $files) {
+    New-Item -ItemType Directory -Force (Split-Path "$src\$f") | Out-Null
+    Copy-Item -LiteralPath $f "$src\$f"
+}
+Compress-Archive "$src\*" "$out\muon-source.zip"
+
+Compress-Archive $out "dist\$name.zip"
+"ok: dist\$name.zip ($($dlls.Count) audio dlls)"

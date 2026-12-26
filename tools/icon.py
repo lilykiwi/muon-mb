@@ -1,6 +1,6 @@
 # draws muon's icon: a record with a strawberry in the middle.
 # run from anywhere: python tools/icon.py
-# writes build/appicon.png and build/windows/icon.ico (colours from frontend/tokens.css)
+# writes build/appicon.png and build/windows/icon.ico (colours from src/frontend/tokens.css)
 import math
 from pathlib import Path
 from PIL import Image, ImageDraw
