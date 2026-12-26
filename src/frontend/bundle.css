@@ -1,41 +1,266 @@
 /* muon design system, copied as is. change the design system first, then copy it here */
-.mu-btn{font-family:var(--font-ui);font-size:14px;line-height:20px;font-weight:700;display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 20px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer}
-.mu-btn:hover{border-color:var(--pink)}
-.mu-btn--primary{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
-.mu-btn:focus-visible,.mu-paste:focus-within,.mu-row:focus-visible,.mu-tile:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-.mu-paste{display:flex;align-items:center;gap:var(--space-2);padding:4px 4px 4px 20px;border-radius:var(--radius-pill);background:var(--night-card)}
-.mu-paste input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:400 15px/22px var(--font-ui)}
-.mu-paste input::placeholder{color:var(--ink-soft)}
-.mu-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto 48px;align-items:center;gap:var(--space-3);width:100%;min-height:44px;padding:0 var(--space-4);border:0;border-radius:var(--radius-row);background:transparent;color:var(--ink);font:400 15px/22px var(--font-ui);text-align:left;cursor:pointer}
-.mu-row[aria-current="true"]{background:var(--night-raised);color:var(--pink)}
-.mu-row small{font-size:13px;color:var(--ink-soft)}
-.mu-row .mu-saved{color:var(--mint)}.mu-row .mu-check{color:var(--honey)}
-.mu-wave{position:relative;height:44px}
-.mu-wave svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2.4;stroke:var(--wave)}
-.mu-wave svg+svg{stroke:var(--pink);clip-path:inset(0 calc(100% - var(--at,0%)) 0 0)}
-.mu-wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.mu-wave:focus-within{outline:2px solid var(--pink);outline-offset:2px}
-.mu-tile{display:flex;flex-direction:column;gap:var(--space-2);width:176px;background:none;border:0;padding:0;color:var(--ink);font:400 15px/22px var(--font-ui);text-align:left;cursor:pointer;border-radius:var(--radius-art)}
-.mu-tile .mu-art{width:176px;height:176px;border-radius:var(--radius-art)}
-.mu-tile small{font-size:13px;color:var(--ink-soft)}
-.mu-match{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);background:var(--night-card);border-radius:var(--radius-row);font:400 15px/22px var(--font-ui);color:var(--ink)}
-.mu-match div{flex:1}.mu-match small{display:block;font-size:13px;color:var(--mint)}.mu-match small.mu-check{color:var(--honey)}
-.mu-titlebar{--wails-draggable:drag;display:flex;align-items:center;height:48px;padding-left:20px;border-bottom:1px solid var(--line)}
-.mu-titlebar button{--wails-draggable:no-drag;height:48px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;font:700 14px/20px var(--font-ui)}
-.mu-titlebar .mu-logo{color:var(--pink);font:700 22px/30px var(--font-title);padding:0;margin-right:20px}
-.mu-tab{padding:2px 14px 0;border-bottom:2px solid transparent!important}
-.mu-tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--pink)!important}
-.mu-grip{flex:1;display:flex;justify-content:center}.mu-grip::before{content:"";width:48px;height:4px;border-radius:var(--radius-pill);background:var(--line)}
-.mu-window{width:46px}
-.mu-titlebar button:focus-visible{outline:2px solid var(--pink);outline-offset:-4px}
-.mu-list{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.mu-list>div{position:relative}
-.mu-line{position:absolute;left:0;right:0;height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:400 13px/18px var(--font-ui);text-align:left;white-space:nowrap}
-.mu-line span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mu-line small{color:var(--ink-soft);font-size:12px}
-.mu-line--album{background:var(--night-card);font-weight:700}
-.mu-line[aria-current="true"]{background:var(--night-raised);color:var(--pink)}
-.mu-chip{min-height:32px;padding:0 14px;border:0;border-radius:var(--radius-pill);background:var(--night-card);color:var(--ink);font:700 13px/18px var(--font-ui);cursor:pointer}
-.mu-chip[aria-pressed="true"]{background:var(--pink);color:var(--on-pink)}
-.mu-chip:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-
+.mu-btn {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.mu-btn:hover {
+  border-color: var(--pink);
+}
+.mu-btn--primary {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--on-pink);
+}
+.mu-btn:focus-visible,
+.mu-paste:focus-within,
+.mu-row:focus-visible,
+.mu-tile:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.mu-paste {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 4px 4px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--night-card);
+}
+.mu-paste input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font: 400 15px/22px var(--font-ui);
+}
+.mu-paste input::placeholder {
+  color: var(--ink-soft);
+}
+.mu-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 48px;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px/22px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.mu-row[aria-current='true'] {
+  background: var(--night-raised);
+  color: var(--pink);
+}
+.mu-row small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.mu-row .mu-saved {
+  color: var(--mint);
+}
+.mu-row .mu-check {
+  color: var(--honey);
+}
+.mu-wave {
+  position: relative;
+  height: 44px;
+}
+.mu-wave svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2.4;
+  stroke: var(--wave);
+}
+.mu-wave svg + svg {
+  stroke: var(--pink);
+  clip-path: inset(0 calc(100% - var(--at, 0%)) 0 0);
+}
+.mu-wave input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mu-wave:focus-within {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.mu-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 176px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font: 400 15px/22px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-art);
+}
+.mu-tile .mu-art {
+  width: 176px;
+  height: 176px;
+  border-radius: var(--radius-art);
+}
+.mu-tile small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.mu-match {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--night-card);
+  border-radius: var(--radius-row);
+  font: 400 15px/22px var(--font-ui);
+  color: var(--ink);
+}
+.mu-match div {
+  flex: 1;
+}
+.mu-match small {
+  display: block;
+  font-size: 13px;
+  color: var(--mint);
+}
+.mu-match small.mu-check {
+  color: var(--honey);
+}
+.mu-titlebar {
+  --wails-draggable: drag;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-left: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.mu-titlebar button {
+  --wails-draggable: no-drag;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: 700 14px/20px var(--font-ui);
+}
+.mu-titlebar .mu-logo {
+  color: var(--pink);
+  font: 700 22px/30px var(--font-title);
+  padding: 0;
+  margin-right: 20px;
+}
+.mu-tab {
+  padding: 2px 14px 0;
+  border-bottom: 2px solid transparent !important;
+}
+.mu-tab[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--pink) !important;
+}
+.mu-grip {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.mu-grip::before {
+  content: '';
+  width: 48px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.mu-window {
+  width: 46px;
+}
+.mu-titlebar button:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: -4px;
+}
+.mu-list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.mu-list > div {
+  position: relative;
+}
+.mu-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 13px/18px var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+}
+.mu-line span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mu-line small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.mu-line--album {
+  background: var(--night-card);
+  font-weight: 700;
+}
+.mu-line[aria-current='true'] {
+  background: var(--night-raised);
+  color: var(--pink);
+}
+.mu-chip {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--night-card);
+  color: var(--ink);
+  font: 700 13px/18px var(--font-ui);
+  cursor: pointer;
+}
+.mu-chip[aria-pressed='true'] {
+  background: var(--pink);
+  color: var(--on-pink);
+}
+.mu-chip:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
