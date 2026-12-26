@@ -1,0 +1,80 @@
+# builds the windows tester zip on github's computers.
+# push a tag like v0.1.0 to make a release, or press "Run workflow" to only build.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to make the release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive # miniaudio and kissfft
+
+      # release: false uses the msys2 already at C:\msys64, where our scripts look
+      - uses: msys2/setup-msys2@v2
+        with:
+          release: false
+          update: true
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-libsamplerate
+            mingw-w64-ucrt-x86_64-wavpack
+            mingw-w64-ucrt-x86_64-opusfile
+            mingw-w64-ucrt-x86_64-libvorbis
+            mingw-w64-ucrt-x86_64-mpg123
+            mingw-w64-ucrt-x86_64-flac
+            mingw-w64-ucrt-x86_64-libopenmpt
+            mingw-w64-ucrt-x86_64-libgme
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: src/go.sum
+
+      - name: install wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
+
+      # the icon isn't in git, so draw it
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: draw the icon
+        run: |
+          pip install pillow==13.0.0
+          python tools/icon.py
+
+      - name: build
+        run: .\build.ps1
+
+      - name: test
+        run: |
+          $env:Path = "$PWD\build;C:\msys64\ucrt64\bin;$env:Path"
+          $env:CGO_ENABLED = '1'
+          cd src
+          go test ./...
+
+      - name: package
+        run: .\package.ps1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: muon-windows
+          path: dist/*.zip
+
+      - name: make the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = (Get-Item dist\*.zip).FullName
+          gh release create $env:GITHUB_REF_NAME $zip --title "muon $env:GITHUB_REF_NAME" --generate-notes --prerelease

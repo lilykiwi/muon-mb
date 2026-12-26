@@ -74,6 +74,11 @@ Their source is at https://repo.msys2.org/mingw/sources/
 Their licenses are in the licenses folder.
 "@ | Set-Content "$out\THIRD-PARTY.txt"
 
+# github has the source, so the readme links to the commit this was built from (gpl needs that)
+$commit = git rev-parse HEAD
+if (git status --porcelain) { Write-Warning 'uncommitted changes: the source link will not match this build' }
+if (-not (git branch -r --contains $commit)) { Write-Warning 'this commit is not pushed: the source link will not work yet' }
+
 @"
 muon (test build $stamp)
 
@@ -87,17 +92,10 @@ what it touches:
 - writes Music\.muon, and its settings in %APPDATA%\muon
 - the tagging tools can change your music files, so keep a backup
 
-muon is GPL-3.0 (see LICENSE). the source is in muon-source.zip.
+muon is GPL-3.0 (see LICENSE). the source for this build:
+https://github.com/lilykiwi/muon-mb/tree/$commit
+(miniaudio and kissfft are linked from there, in third_party)
 "@ | Set-Content "$out\README.txt"
-
-# the source that matches this build, submodules included
-$src = "dist\$name\source"
-$files = @(git ls-files --recurse-submodules) + @(git ls-files --others --exclude-standard)
-foreach ($f in $files) {
-    New-Item -ItemType Directory -Force (Split-Path "$src\$f") | Out-Null
-    Copy-Item -LiteralPath $f "$src\$f"
-}
-Compress-Archive "$src\*" "$out\muon-source.zip"
 
 Compress-Archive $out "dist\$name.zip"
 "ok: dist\$name.zip ($($dlls.Count) audio dlls)"
