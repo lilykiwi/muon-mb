@@ -77,4 +77,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = (Get-Item dist\*.zip).FullName
-          gh release create $env:GITHUB_REF_NAME $zip --title "muon $env:GITHUB_REF_NAME" --generate-notes --prerelease
+          gh release create $env:GITHUB_REF_NAME $zip --title "muon $env:GITHUB_REF_NAME" --generate-notes --latest
