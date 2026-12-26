@@ -1,20 +1,30 @@
-# makes a zip for testers in dist\. run .\build.ps1 first (it makes phazor.dll)
+# makes an installer for testers in dist\. run .\build.ps1 first (it makes phazor.dll)
+# needs inno setup 6: winget install JRSoftware.InnoSetup
 # never deletes or overwrites: every run gets its own timestamped folder
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 if (-not (Test-Path build\phazor.dll)) { throw 'no build\phazor.dll, run .\build.ps1 first' }
 
+# inno setup's compiler. checked first so a missing one fails before the slow build
+$iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $iscc) { throw 'no inno setup: winget install JRSoftware.InnoSetup' }
+
 $env:Path = "$PSScriptRoot\build;C:\msys64\ucrt64\bin;$env:Path"
 $env:CGO_ENABLED = '1'
 $stamp = Get-Date -Format 'yyyy-MM-dd-HHmm'
 $name = "muon-windows-$stamp"
+# a release build takes its version from the tag (v0.2.0 -> 0.2.0)
+$version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME -replace '^v' } else { "0.0.0-$stamp" }
 $out = "dist\$name\muon"
 if (Test-Path "dist\$name") { throw "dist\$name already exists, wait a minute and retry" }
 New-Item -ItemType Directory -Force "$out\licenses" | Out-Null
 
 Push-Location src   # the go code lives here
 # -trimpath keeps your C:\Users\... folder names out of the exe
-& "$(go env GOPATH)\bin\wails.exe" build -trimpath -o muon-release.exe
+# release builds get their version baked in, so they can tell you about newer ones
+$stampVersion = if ($env:GITHUB_REF_TYPE -eq 'tag') { '-ldflags', "-X main.version=$version" }
+& "$(go env GOPATH)\bin\wails.exe" build -trimpath -o muon-release.exe @stampVersion
 if ($LASTEXITCODE) { throw 'wails build failed' }
 Pop-Location
 Copy-Item build\bin\muon-release.exe "$out\muon.exe"
@@ -82,9 +92,8 @@ if (-not (git branch -r --contains $commit)) { Write-Warning 'this commit is not
 @"
 muon (test build $stamp)
 
-1. unzip the whole folder somewhere, then run muon.exe
-2. if windows says "unknown publisher": More info, then Run anyway
-3. for downloads, m4a and waveforms, run this once in PowerShell, then restart muon:
+1. run muon from the start menu. to remove it: Settings, Apps, muon
+2. for downloads, m4a and waveforms, run this once in PowerShell, then restart muon:
      winget install yt-dlp.yt-dlp
 
 what it touches:
@@ -97,5 +106,6 @@ https://github.com/lilykiwi/muon-mb/tree/$commit
 (miniaudio and kissfft are linked from there, in third_party)
 "@ | Set-Content "$out\README.txt"
 
-Compress-Archive $out "dist\$name.zip"
-"ok: dist\$name.zip ($($dlls.Count) audio dlls)"
+& $iscc /Qp "/DVersion=$version" "/DSource=$PSScriptRoot\$out" "/O$PSScriptRoot\dist\$name" installer\muon.iss
+if ($LASTEXITCODE) { throw 'inno setup failed' }
+"ok: dist\$name\muon-setup-$version.exe ($($dlls.Count) audio dlls)"

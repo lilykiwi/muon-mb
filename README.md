@@ -53,7 +53,7 @@ python tools\icon.py
 | script | what it does |
 | --- | --- |
 | `.\install.ps1` | installs muon and adds it to the start menu |
-| `.\package.ps1` | makes a zip for testers in `dist\` |
+| `.\package.ps1` | makes the installer in `dist\` (needs [Inno Setup](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`) |
 
 tests (after a build):
 

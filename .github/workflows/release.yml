@@ -1,4 +1,4 @@
-# builds the windows tester zip on github's computers.
+# builds the windows installer on github's computers.
 # push a tag like v0.1.0 to make a release, or press "Run workflow" to only build.
 name: release
 
@@ -69,12 +69,12 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: muon-windows
-          path: dist/*.zip
+          path: dist/*/muon-setup-*.exe
 
       - name: make the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = (Get-Item dist\*.zip).FullName
-          gh release create $env:GITHUB_REF_NAME $zip --title "muon $env:GITHUB_REF_NAME" --generate-notes --latest
+          $setup = (Get-Item dist\*\muon-setup-*.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $setup --title "muon $env:GITHUB_REF_NAME" --generate-notes --latest
