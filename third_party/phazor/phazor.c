@@ -145,6 +145,7 @@ bool out_thread_running = false;
 bool called_to_stop_device = false;
 bool device_stopped = false;
 bool signaled_device_unavailable = false;
+int mini_format = 0; // muon: sample format the output was set up for
 bool pulse_connected = false;
 static volatile bool pw_need_restart = false;
 static volatile bool pw_running = false;
@@ -4679,6 +4680,9 @@ static void pcm_float_to_int(const float *src, void *dst, int count, int bytes) 
 		int64_t latency = mini_latency_ns;
 		callback_present_ns = latency >= 0 ? mono_ns() + latency : 0;
 		output_latency_ns = latency;
+		// muon: a new output device can have another layout. stay silent until
+		// the main loop has set up again, or we'd write past the end of pOutput
+		if ((int) pDevice->playback.channels != output_mixer.channels || (int) pDevice->playback.format != mini_format) return;
 		if (mini_int_bytes == 0) {
 			get_audio(frameCount, pOutput);
 			return;
@@ -4697,7 +4701,8 @@ static void pcm_float_to_int(const float *src, void *dst, int count, int bytes) 
 	}
 
 	void notification_callback(const ma_device_notification* pNotification) {
-		if (pNotification->type == ma_device_notification_type_stopped) {
+		// muon: rerouted = windows moved us to another output
+		if (pNotification->type == ma_device_notification_type_stopped || pNotification->type == ma_device_notification_type_rerouted) {
 			device_stopped = true;
 			signaled_device_unavailable = false;
 		}
@@ -5223,6 +5228,7 @@ void connect_pulse() {
 			case ma_format_s32: mini_int_bytes = 4; mini_device_bits = 32; break;
 			default: mini_int_bytes = 0; mini_device_bits = 24; break;  // f32
 		}
+		mini_format = (int) device.playback.format; // muon
 		log_msg(LOG_INFO, "ph: Device format %s", ma_get_format_name(device.playback.format));
 		mini_requested_rate = sample_rate_src;
 		mini_refresh_latency();
@@ -6611,9 +6617,24 @@ void *main_loop(void *thread_id) {
 
 		if (device_stopped && !called_to_stop_device && !signaled_device_unavailable) {
 			log_msg(LOG_WARNING, "Device was unplugged or became unavailable.");
-			on_device_unavailable();
+			if (on_device_unavailable) on_device_unavailable(); // muon passes none, calling it crashed
 			signaled_device_unavailable = true;
 		}
+		#ifdef MINI
+			// muon: half a second after the output changes or goes, let miniaudio
+			// finish, then open whatever the default is now
+			static int64_t device_lost_ms = 0;
+			if (device_stopped && !called_to_stop_device) {
+				if (device_lost_ms == 0) device_lost_ms = now_ms();
+				else if (now_ms() - device_lost_ms > 500) {
+					device_lost_ms = 0;
+					device_stopped = false;
+					log_msg(LOG_WARNING, "ph: Output changed, reopening");
+					stop_out();
+					if (mode == PLAYING || mode == RAMP_DOWN || mode == ENDING) start_out();
+				}
+			} else device_lost_ms = 0;
+		#endif
 		#ifdef PIPE
 			if (pw_need_restart) {
 				pw_need_restart = false;
