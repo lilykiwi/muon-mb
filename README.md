@@ -65,8 +65,8 @@ $env:Path = "$PWD\build;C:\msys64\ucrt64\bin;$env:Path"; cd src; go test ./...; 
 
 | folder | what's in it |
 | --- | --- |
-| `src\` | the app: Go code, `frontend\` (the window) and `phazor\` (the audio engine) |
-| `third_party\` | miniaudio and kissfft |
+| `src\` | the app: Go code and `frontend\` (the window) |
+| `third_party\` | `phazor\` (the audio engine, from Tauon), miniaudio and kissfft |
 | `tools\` | draws the icon |
 | `build\`, `dist\` | made by the scripts, not in git |
 

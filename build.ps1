@@ -9,7 +9,7 @@ $libs = (pkgconf --cflags --libs samplerate wavpack opusfile vorbisfile libmpg12
 
 # -DMINI = use miniaudio for sound output
 # -DWIN64 = windows file handling, needed for non-english file names
-gcc -shared -std=c17 -O2 -DMINI -DWIN64 -Isrc/phazor "-I$kiss" src/phazor/phazor.c "$kiss/kissfft/kiss_fft.c" "$kiss/kissfft/kiss_fftr.c" -o build/phazor.dll @libs -lpthread
+gcc -shared -std=c17 -O2 -DMINI -DWIN64 -Ithird_party/phazor "-I$kiss" third_party/phazor/phazor.c "$kiss/kissfft/kiss_fft.c" "$kiss/kissfft/kiss_fftr.c" -o build/phazor.dll @libs -lpthread
 if ($LASTEXITCODE) { throw 'phazor build failed' }
 
 $env:CGO_ENABLED = '1'   # lets go call C
