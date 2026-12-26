@@ -25,6 +25,8 @@ func (a *App) startup(ctx context.Context) {
 	go a.countPlays()
 	// the cached library shows straight away, the folder is re-read behind it
 	a.music.load(a.libraryChanged)
+	go a.watchFolder() // and again every so often, for new files
+	a.Settings()       // applies the sign in choice
 }
 
 func (a *App) shutdown(context.Context) {
@@ -40,7 +42,7 @@ func (a *App) Open() (string, error) {
 	if err != nil || path == "" { // "" means the picker was cancelled
 		return "", err
 	}
-	audio.Play(path)
+	audio.Play(path, true) // you picked it, so crossfade
 	a.listen("") // not from the library, so not counted
 	return filepath.Base(path), nil
 }
