@@ -1182,7 +1182,40 @@ async function checkYtDlp() {
     status.textContent = String(err)
   }
   $('ytdlp-update').hidden = !old
-  $('tab-settings').textContent = old ? 'Settings •' : 'Settings'
+  stale.ytdlp = old
+  dotSettings()
+}
+
+// a dot on the tab when yt-dlp or muon itself has a newer version
+const stale = { ytdlp: false, muon: false }
+const dotSettings = () =>
+  ($('tab-settings').textContent =
+    stale.ytdlp || stale.muon ? 'Settings •' : 'Settings')
+
+async function checkUpdate() {
+  const status = $('update-status')
+  let u
+  try {
+    u = await app().CheckUpdate()
+  } catch (err) {
+    status.textContent = `Couldn't check for a new version: ${err}`
+    return
+  }
+  $('update-check').checked = u.check
+  stale.muon = !!u.latest
+  dotSettings()
+  $('update-get').hidden = !u.latest
+  $('update-get').onclick = () => window.runtime.BrowserOpenURL(u.url)
+  if (u.latest) {
+    status.textContent = `muon ${u.latest} is out, you have ${u.current}`
+    say(`muon ${u.latest} is out, see Settings`)
+  } else if (u.current === 'dev') {
+    status.textContent = 'You built this one yourself, so it has no version'
+  } else {
+    status.textContent = u.check
+      ? `Up to date (${u.current})`
+      : `You have ${u.current}`
+  }
 }
 
 async function updateYtDlp() {
@@ -2149,6 +2182,11 @@ $('folder-pick').onclick = () => chooseFolder(false)
 $('folder-standard').onclick = () => chooseFolder(true)
 $('ytdlp-check').onclick = checkYtDlp
 $('ytdlp-update').onclick = updateYtDlp
+$('update-check').onchange = (e) =>
+  app()
+    ?.SetUpdateCheck(e.target.checked)
+    .then(checkUpdate)
+    .catch((err) => say(`Couldn't save that: ${err}`))
 $('jobs').onclick = () => {
   $('jobs-list').hidden = !$('jobs-list').hidden
 }
@@ -2283,6 +2321,7 @@ window.addEventListener('load', () => {
   if (app()) {
     loadSettings()
     checkYtDlp()
+    checkUpdate()
   } // so a stale yt-dlp puts a dot on the tab
   app()?.SetVolume(Number($('volume').value))
   window.runtime?.EventsOn('library', loadLibrary) // the background scan finished
