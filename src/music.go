@@ -162,6 +162,10 @@ func (m *music) rescan(changed func()) {
 	}
 	news := first || m.problem != problem || (err == nil && !same)
 	m.mu.Unlock()
+	// needs a finished scan, to know which folders the old ids meant
+	if err == nil && movePicks(index) {
+		news = true
+	}
 	if err == nil && !same {
 		if err := library.WriteJSON(cachePath(), index); err != nil {
 			log.Print("library cache: ", err)
@@ -189,7 +193,7 @@ func (a *App) Library() LibraryView {
 		log.Print("stats: ", err) // the music still shows, just without them
 	}
 	edits := map[string]AlbumTags{}
-	if err := library.ReadJSON(configPath("albums.json"), &edits); err != nil {
+	if err := library.ReadJSON(picksPath("albums.json"), &edits); err != nil {
 		log.Print("albums.json: ", err)
 	}
 
@@ -250,12 +254,14 @@ func (a *App) Library() LibraryView {
 
 // SetAlbumTags remembers genre and soundtrack choices, by album id.
 func (a *App) SetAlbumTags(changes map[string]AlbumTags) error {
+	picksMu.Lock()
+	defer picksMu.Unlock()
 	edits := map[string]AlbumTags{}
-	if err := library.ReadJSON(configPath("albums.json"), &edits); err != nil {
+	if err := library.ReadJSON(picksPath("albums.json"), &edits); err != nil {
 		return err // don't write over choices muon can't read
 	}
 	maps.Copy(edits, changes)
-	return library.WriteJSON(configPath("albums.json"), edits)
+	return library.WriteJSON(picksPath("albums.json"), edits)
 }
 
 // PlayTrack plays one file from the library.
@@ -290,7 +296,7 @@ func (a *App) covers() http.Handler {
 		for _, al := range albums {
 			if ok && al.ID == id {
 				if picked := pickedCovers()[id]; picked != "" {
-					http.ServeFile(w, r, picked)
+					http.ServeFile(w, r, coverFile(index.Root, picked))
 					return
 				}
 				index.ServeCover(w, r, al)
@@ -301,10 +307,10 @@ func (a *App) covers() http.Handler {
 	})
 }
 
-// pickedCovers are pictures chosen in muon, by album id. the music folder isn't touched.
+// pickedCovers are pictures chosen in muon, by album id. copies live in .muon/covers.
 func pickedCovers() map[string]string {
 	covers := map[string]string{}
-	if err := library.ReadJSON(configPath("covers.json"), &covers); err != nil {
+	if err := library.ReadJSON(picksPath("covers.json"), &covers); err != nil {
 		log.Print("covers.json: ", err)
 	}
 	return covers
@@ -312,21 +318,33 @@ func pickedCovers() map[string]string {
 
 // ChangeCover asks for a picture to show for an album, reset goes back to its own.
 func (a *App) ChangeCover(id string, reset bool) error {
-	covers := map[string]string{}
-	if err := library.ReadJSON(configPath("covers.json"), &covers); err != nil {
-		return err
-	}
-	if reset {
-		delete(covers, id)
-	} else {
+	picked := ""
+	if !reset {
 		path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "Pick a cover",
 			Filters: []runtime.FileFilter{{DisplayName: "Pictures", Pattern: "*.png;*.jpg;*.jpeg;*.webp;*.gif;*.bmp"}}})
 		if err != nil || path == "" {
 			return err
 		}
-		covers[id] = path
+		root, err := musicFolder()
+		if err != nil {
+			return err
+		}
+		if picked, err = keepCover(root, path); err != nil {
+			return err
+		}
 	}
-	if err := library.WriteJSON(configPath("covers.json"), covers); err != nil {
+	picksMu.Lock()
+	defer picksMu.Unlock()
+	covers := map[string]string{}
+	if err := library.ReadJSON(picksPath("covers.json"), &covers); err != nil {
+		return err
+	}
+	if reset {
+		delete(covers, id)
+	} else {
+		covers[id] = picked
+	}
+	if err := library.WriteJSON(picksPath("covers.json"), covers); err != nil {
 		return err
 	}
 	a.libraryChanged()

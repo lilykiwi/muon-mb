@@ -48,7 +48,7 @@ type LookupView struct {
 
 func savedTracklists() (map[string]tracklist, error) {
 	saved := map[string]tracklist{}
-	err := library.ReadJSON(configPath("tracklists.json"), &saved)
+	err := library.ReadJSON(picksPath("tracklists.json"), &saved)
 	return saved, err
 }
 
@@ -65,7 +65,7 @@ func (a *App) saveTracklist(id string, t *tracklist) error {
 	} else {
 		saved[id] = *t
 	}
-	if err := library.WriteJSON(configPath("tracklists.json"), saved); err != nil {
+	if err := library.WriteJSON(picksPath("tracklists.json"), saved); err != nil {
 		return err
 	}
 	if a.ctx != nil {

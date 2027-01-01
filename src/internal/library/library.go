@@ -244,7 +244,19 @@ func keyID(key string) string {
 }
 
 // FolderID is the id the album in a folder has, or will have once there's a file in it.
-func FolderID(folder string) string { return keyID("folder\x00" + folder) }
+// forward slashes, so windows and linux agree on the id and choices can sync
+func FolderID(folder string) string { return keyID("folder\x00" + filepath.ToSlash(folder)) }
+
+// OldIDs maps the ids muon used to make (with windows' backslashes) to today's.
+func (x Index) OldIDs() map[string]string {
+	ids := map[string]string{}
+	for _, f := range x.Files {
+		for dir := filepath.Dir(f.Path); dir != "." && dir != filepath.Dir(dir); dir = filepath.Dir(dir) {
+			ids[keyID("folder\x00"+dir)] = FolderID(dir)
+		}
+	}
+	return ids
+}
 
 // Albums groups the files the way tauon does: a folder is an album, whatever its tags say.
 // loose files in the music folder itself are grouped by their album tag instead.
@@ -264,7 +276,11 @@ func (x Index) Albums() []Album {
 		}
 		a := groups[key]
 		if a == nil {
-			a = &Album{ID: keyID(key), Folder: folder}
+			id := keyID(key)
+			if folder != "." {
+				id = FolderID(folder)
+			}
+			a = &Album{ID: id, Folder: folder}
 			groups[key] = a
 		}
 		a.Files = append(a.Files, f)
