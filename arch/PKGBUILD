@@ -1,0 +1,31 @@
+# local arch package, built from this checkout (not for the AUR)
+# run from this folder: makepkg -si
+# wails comes from ~/go/bin, see the readme
+pkgname=muon-mb
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='a small local music player'
+arch=('x86_64')
+url='https://github.com/lilykiwi/muon-mb'
+license=('GPL-3.0-only')
+depends=(gtk3 webkit2gtk-4.1 libsamplerate wavpack opusfile libvorbis mpg123 flac libopenmpt libgme ffmpeg xdg-utils)
+makedepends=(go gcc pkgconf python-pillow)
+optdepends=('yt-dlp: download missing songs')
+options=('!debug')
+
+build() {
+    cd "$startdir/.."
+    python tools/icon.py   # the icon isn't in git
+    sh build.sh
+}
+
+package() {
+    cd "$startdir/.."
+    # muon looks for libphazor.so next to itself, so they stay together
+    install -Dm755 build/bin/muon "$pkgdir/usr/lib/muon/muon"
+    install -Dm755 build/bin/libphazor.so "$pkgdir/usr/lib/muon/libphazor.so"
+    install -d "$pkgdir/usr/bin"
+    ln -s ../lib/muon/muon "$pkgdir/usr/bin/muon"
+    install -Dm644 arch/muon.desktop "$pkgdir/usr/share/applications/muon.desktop"
+    install -Dm644 build/appicon.png "$pkgdir/usr/share/pixmaps/muon.png"
+}

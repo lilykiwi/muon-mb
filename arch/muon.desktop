@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=muon
+Comment=a small local music player
+Exec=muon
+Icon=muon
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=muon
