@@ -10,6 +10,7 @@ import (
 func TestCookiesOnlyAfterABlockAndOnlyIfOn(t *testing.T) {
 	appdata := t.TempDir()
 	t.Setenv("APPDATA", appdata)
+	t.Setenv("XDG_CONFIG_HOME", appdata) // linux looks here instead
 	dir := filepath.Join(appdata, "Waterfox")
 	os.MkdirAll(dir, 0o755)
 	os.WriteFile(filepath.Join(dir, "profiles.ini"), []byte("[Profile1]\r\nPath=Profiles/old\r\nDefault=1\r\n\r\n[InstallAB]\r\nDefault=Profiles/real\r\n"), 0o644)
